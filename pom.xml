@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Spring Boot parent: sab dependency versions yahi se control hote hain -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.akash.cst</groupId>
+    <artifactId>car-service-tracker</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>car-service-tracker</name>
+    <description>Car Service Tracker - microservices learning project</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <spring-cloud.version>2026.0.0</spring-cloud.version>
+    </properties>
+
+    <!-- Har service ek module hogi. Jaise-jaise banayenge, yahan add karte jayenge. -->
+    <modules>
+        <module>user-service</module>
+    </modules>
+
+    <!-- Spring Cloud ke versions (Gateway, Config, Eureka) ek jagah se manage honge -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>
