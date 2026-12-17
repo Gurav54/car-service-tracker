@@ -1,13 +1,13 @@
 # Car Service Tracker
 
-Microservices learning project: Spring Boot 3.5, Java 21, PostgreSQL, Kafka.
+Microservices learning project: Spring Boot 4.2, Java 21, PostgreSQL, Kafka.
 
 ## Prerequisites
 - Java 21 (Temurin)
 - Maven 3.9+
 - Docker Desktop
 
-## Phase 0: local infra start karna
+## Phase 0: local infra 
 
 ```bash
 docker compose up -d
@@ -20,7 +20,6 @@ docker compose ps
 | Kafka       | localhost:9092           | -                    |
 | Kafka UI    | http://localhost:8090    | -                    |
 
-### Check karo
 ```bash
 # 6 databases dikhne chahiye (user_db, vehicle_db, ...)
 docker exec -it cst-postgres psql -U cst -c "\l"
