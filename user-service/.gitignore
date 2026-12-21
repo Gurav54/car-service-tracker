@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### keys folder | this keys are used to create token and check the token is correct or not
+keys/
