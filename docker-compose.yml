@@ -13,7 +13,7 @@ services:
       POSTGRES_PASSWORD: cst_local_pwd
       POSTGRES_DB: postgres
     ports:
-      - "5433:5432"   # laptop ka 5432 local Postgres use kar raha hai
+      - "15432:5432"   # 5432 = laptop ka Postgres, 5433 = office SSH tunnel; isliye 15432
     volumes:
       - pg_data:/var/lib/postgresql/data
       # Pehli baar start hone par har service ka alag database banega

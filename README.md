@@ -16,7 +16,7 @@ docker compose ps
 
 | Cheez       | Address                  | Login                |
 |-------------|--------------------------|----------------------|
-| PostgreSQL  | localhost:5433           | cst / cst_local_pwd  |
+| PostgreSQL  | localhost:15432          | cst / cst_local_pwd  |
 | Kafka       | localhost:9092           | -                    |
 | Kafka UI    | http://localhost:8090    | -                    |
 
