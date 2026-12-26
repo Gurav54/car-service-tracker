@@ -10,12 +10,17 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-// Saare controllers ke exceptions yahan ek jagah handle hote hain.
-// ProblemDetail = RFC 9457 standard error format (Spring Boot mein built-in).
+/**
+ * Catches errors from all controllers in one place and turns them into clean JSON.
+ *
+ * ProblemDetail is the standard error format (RFC 9457), built into Spring Boot.
+ * Example:
+ *   { "status": 409, "title": "Email already exists", "detail": "Email already registered: akash@test.com" }
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // 409: email pehle se registered hai
+    // 409: the email is already registered (our own check in UserService found it).
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ProblemDetail handleEmailExists(EmailAlreadyExistsException ex) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
@@ -23,8 +28,10 @@ public class GlobalExceptionHandler {
         return pd;
     }
 
-    // 409: race condition. Do requests ek saath aayi, dono ne existsByEmail = false dekha,
-    // to DB ka UNIQUE constraint (uk_users_email) doosri request ko rokta hai.
+    // 409: race condition.
+    // Example: two sign-ups with the same email arrive at the same moment.
+    //   Both run existsByEmail() -> both get false -> both try to save.
+    //   The DB UNIQUE rule (uk_users_email) stops the second one, and we return 409 here.
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Email already registered");
@@ -32,13 +39,16 @@ public class GlobalExceptionHandler {
         return pd;
     }
 
-    // 400: @Valid fail hua. Har galat field ka message bhi bhejte hain.
+    // 400: @Valid failed. We send the message for each wrong field.
+    // Example: { "status": 400, "errors": { "password": "Password must be between 8 and 72 characters" } }
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
+        // Step 1: collect "field -> message" for every failed rule (first message per field)
         Map<String, String> errors = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
                 .forEach(err -> errors.putIfAbsent(err.getField(), err.getDefaultMessage()));
 
+        // Step 2: build the 400 response and attach the field errors
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Validation failed");
         pd.setTitle("Invalid request");
         pd.setProperty("errors", errors);

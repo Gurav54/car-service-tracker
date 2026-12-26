@@ -1,7 +1,15 @@
 package com.akash.cst.user.constants;
 
-// DB ke CHECK constraint (V1) se match hona chahiye.
-// Naya role chahiye to: yahan add karo + V2 migration se CHECK constraint update karo.
+/**
+ * User roles.
+ *
+ * Must match the CHECK rule in the database (V1 migration: role IN ('USER', 'ADMIN')).
+ * To add a new role:
+ *   Step 1: add it here
+ *   Step 2: add a new Flyway migration (V2...) that updates the CHECK rule
+ *
+ * Saved as text ("USER") because the entity uses EnumType.STRING.
+ */
 public enum Role {
     USER,
     ADMIN

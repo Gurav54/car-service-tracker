@@ -1,7 +1,13 @@
 package com.akash.cst.user.exception;
 
-// RuntimeException: har method par "throws" likhne ki zarurat nahi,
-// aur @Transactional runtime exception par apne aap rollback karta hai.
+/**
+ * Thrown when someone signs up with an email that already exists.
+ * GlobalExceptionHandler turns it into 409 Conflict.
+ *
+ * Why RuntimeException?
+ *   - No need to write "throws" on every method.
+ *   - @Transactional rolls back automatically on a RuntimeException.
+ */
 public class EmailAlreadyExistsException extends RuntimeException {
 
     public EmailAlreadyExistsException(String email) {

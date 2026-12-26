@@ -1,7 +1,7 @@
 # Local infrastructure for Car Service Tracker
 # Start:  docker compose up -d
-# Stop:   docker compose down        (data rahega)
-# Reset:  docker compose down -v     (data bhi delete)
+# Stop:   docker compose down        (data is kept)
+# Reset:  docker compose down -v     (data is deleted too)
 
 services:
 
@@ -13,10 +13,10 @@ services:
       POSTGRES_PASSWORD: cst_local_pwd
       POSTGRES_DB: postgres
     ports:
-      - "15432:5432"   # 5432 = laptop ka Postgres, 5433 = office SSH tunnel; isliye 15432
+      - "15432:5432"   # HOST:CONTAINER. 5432 = laptop Postgres, 5433 = office SSH tunnel, so we use 15432
     volumes:
       - pg_data:/var/lib/postgresql/data
-      # Pehli baar start hone par har service ka alag database banega
+      # On the FIRST start only (empty volume), init.sql creates one database per service
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U cst"]
@@ -28,19 +28,19 @@ services:
     image: apache/kafka:3.9.0
     container_name: cst-kafka
     ports:
-      - "9092:9092"   # laptop (IntelliJ) se connect karne ke liye
+      - "9092:9092"   # used by apps running on the laptop (IDE)
     environment:
-      # KRaft mode: Zookeeper ki zarurat nahi
+      # KRaft mode: no Zookeeper needed
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      # Do listeners: containers ke andar 'kafka:29092', laptop se 'localhost:9092'
+      # Two listeners: inside Docker use 'kafka:29092', from the laptop use 'localhost:9092'
       KAFKA_LISTENERS: PLAINTEXT://:29092,PLAINTEXT_HOST://:9092,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-      # Single broker hai, isliye replication 1
+      # Only one broker, so replication factor is 1
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
