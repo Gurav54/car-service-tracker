@@ -73,6 +73,15 @@ HS256 shares one secret with every service; one leak lets anyone mint tokens. RS
 **Q: Why permit `/error` in the security config?**
 Spring forwards exceptions to `/error`. If it is secured, a real 500 shows up as a misleading 401.
 
+**Q: How do you stop one user from reading another user's data? (IDOR)**  *(system design favourite)*
+IDOR = Insecure Direct Object Reference, part of OWASP Top 10 (Broken Access Control). Pitch:
+"In my vehicle service, every vehicle API takes the vehicle ID from the URL. But I never trust that ID alone. I take the user ID from the JWT, and I fetch the vehicle with both: `where id = :vehicleId and owner_id = :userIdFromToken`. If it doesn't match, I return 404. Otherwise any logged-in user could just change the ID and see someone else's car."
+- The token says *who you are*; the ID says *what you want*. The backend checks both together (ownership check).
+- For the user's own profile there is no ID in the URL at all: `GET /api/users/me` reads the user ID from the token.
+
+**Q: Why 404 and not 403 for someone else's vehicle?**
+403 tells an attacker the vehicle exists but isn't theirs. 404 reveals nothing.
+
 ## Docker
 
 **Q: What does `"5433:5432"` mean?**
