@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -36,6 +37,18 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Email already registered");
         pd.setTitle("Duplicate data");
+        return pd;
+    }
+
+    // 401: login failed (wrong email, wrong password, or disabled account).
+    // [IMPORTANT] Same message for all cases on purpose.
+    //   If we said "email not found" vs "wrong password", an attacker could find out
+    //   which emails are registered in our app (user enumeration).
+    // AuthenticationException is the parent of BadCredentialsException, DisabledException, etc.
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail handleAuthentication(AuthenticationException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        pd.setTitle("Login failed");
         return pd;
     }
 
