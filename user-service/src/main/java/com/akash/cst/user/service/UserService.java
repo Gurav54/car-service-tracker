@@ -1,5 +1,7 @@
 package com.akash.cst.user.service;
 
+import java.util.UUID;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,6 +10,7 @@ import com.akash.cst.user.domain.Users;
 import com.akash.cst.user.dto.SignupRequest;
 import com.akash.cst.user.dto.UserResponse;
 import com.akash.cst.user.exception.EmailAlreadyExistsException;
+import com.akash.cst.user.exception.UserNotFoundException;
 import com.akash.cst.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -54,5 +57,24 @@ public class UserService {
 
         // Step 5: entity -> DTO
         return UserResponse.from(saved);
+    }
+    
+
+    /**
+     * Finds a user by id and returns a safe DTO (no password hash).
+     * Used by GET /api/users/me.
+     *
+     * @Transactional(readOnly = true): this method only reads.
+     *   Hibernate can skip checking for changes, and the reader knows nothing is saved here.
+     */
+    @Transactional(readOnly = true)
+    public UserResponse getUserById(UUID userId) {
+        // Step 1: look up the user by primary key (fast, uses the primary key index).
+        //         Not found -> our own exception -> 404 (see GlobalExceptionHandler).
+        Users user = userRepository.findById(userId)
+                .orElseThrow(UserNotFoundException::new);
+
+        // Step 2: entity -> DTO
+        return UserResponse.from(user);
     }
 }

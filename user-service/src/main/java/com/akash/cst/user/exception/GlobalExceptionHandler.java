@@ -29,6 +29,14 @@ public class GlobalExceptionHandler {
         return pd;
     }
 
+    // 404: the user id from the token is not in the database (e.g. account deleted after login).
+    @ExceptionHandler(UserNotFoundException.class)
+    public ProblemDetail handleUserNotFound(UserNotFoundException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        pd.setTitle("User not found");
+        return pd;
+    }
+
     // 409: race condition.
     // Example: two sign-ups with the same email arrive at the same moment.
     //   Both run existsByEmail() -> both get false -> both try to save.
